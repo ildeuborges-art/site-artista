@@ -3,6 +3,7 @@
 // Pausa quando o mouse está sobre a imagem, quando a aba não está visível
 // e pelo botão "Pausar". Quem prefere menos movimento no sistema começa pausado.
 (function () {
+  var EN = document.documentElement.lang === 'en'; // página em inglês
   var INTERVALO = 12000; // milissegundos entre uma obra e outra
   // A duração da mescla fica no CSS (.destaque img { transition: opacity ... })
 
@@ -42,7 +43,7 @@
       var entrando = outra;
       var saindo = img;
       entrando.src = obra.url;
-      entrando.alt = obra.titulo || 'Obra em destaque';
+      entrando.alt = obra.titulo || (EN ? 'Featured work' : 'Obra em destaque');
       entrando.removeAttribute('aria-hidden');
       saindo.alt = '';
       saindo.setAttribute('aria-hidden', 'true');
@@ -55,7 +56,7 @@
       for (var k = 0; k < links.length; k++) links[k].href = obra.link;
       if (titulo) titulo.textContent = obra.titulo;
       if (ano) ano.textContent = obra.ano ? ', ' + obra.ano : '';
-      if (serie) serie.textContent = '— série ' + obra.serie;
+      if (serie) serie.textContent = '— ' + obra.serie; // já vem com "série" / "from the series"
       atual = i;
       carregar(obras[(i + 1) % obras.length].url, function () {}); // já baixa a próxima
     });
@@ -72,7 +73,9 @@
   }
 
   function atualizarBotao() {
-    botao.textContent = pausadoPeloUsuario ? 'Continuar' : 'Pausar';
+    botao.textContent = EN
+      ? (pausadoPeloUsuario ? 'Resume' : 'Pause')
+      : (pausadoPeloUsuario ? 'Continuar' : 'Pausar');
     botao.setAttribute('aria-pressed', pausadoPeloUsuario ? 'true' : 'false');
   }
 

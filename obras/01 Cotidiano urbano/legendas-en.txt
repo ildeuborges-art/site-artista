@@ -1,0 +1,23 @@
+# English captions for this series (optional file).
+# Same format as legendas.txt: one line per image, fields separated by |
+# file | title | year | medium | dimensions | collection
+# The order of the works comes from legendas.txt. Any field left empty
+# (or any image missing here) is shown with the Portuguese text.
+#
+# Example:
+# 01.jpg | Untitled No. 1 | 2025 | Oil on canvas | 120 × 90 cm | Museum X Collection
+vigia.jpeg | Night Watchman | 2026 | oil on canvas | 40 x 70cm
+pao_de_queijo.jpeg | Casa do Pão de Queijo | 2026 | oil on canvas | 50 x 80cm
+10.jpeg | Street Sweepers | 2025 | oil on canvas | 60 x 90cm
+11.jpeg | Worker | 2025 | oil on canvas | 40 x 60cm
+12.jpeg | Intense Light | 2024 | oil on wood | 40 x 50cm
+13.jpeg | At the Mall | 2025 | oil on canvas | 60 x 90cm
+14.jpeg | On the Way to School | 2025 | oil on canvas | 30 x 60 cm
+15.jpeg | Dry Season | 2025 | oil on canvas | 30 x 60 cm
+16.jpeg | Weekend | 2024 | oil on canvas | 60 x 90 cm
+17.jpeg | Pregnant Woman and Friend | 2015 | acrylic on canvas | 80 x 140 cm
+18.jpeg | Time | 2018 | oil on canvas | 50 x 70 cm
+19.jpeg | Relief | 2014 | acrylic on canvas | 60 x 70 cm
+20.jpeg | On the Way Home | 2025 | oil on canvas | 50 x 50 cm
+21.jpeg | Students at the Bus Stop | 2017 | oil on canvas | 70 x 120 cm
+22.jpeg | Night | 2012 | acrylic on canvas | 80 x 100 cm

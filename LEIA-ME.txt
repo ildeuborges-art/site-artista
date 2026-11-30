@@ -62,3 +62,19 @@ SITE DO ARTISTA — COMO USAR
    - Uma única vez: cadastre o site no Google Search Console
      (https://search.google.com/search-console) como propriedade de domínio
      "ildeu.art.br" e envie o sitemap: http://ildeu.art.br/sitemap.xml
+
+8. VERSÃO EM INGLÊS
+   O site tem português e inglês. No topo, "PT | EN" troca o idioma da página.
+   A versão em inglês é o mesmo endereço com ?lang=en (ex.: sobre.php?lang=en).
+   Onde fica cada texto em inglês:
+   - config.php: campos terminados em _en (profissao_en, descricao_en,
+     linguagens_en e cidade_en das galerias).
+   - sobre.php: os parágrafos em inglês ficam logo abaixo dos em português.
+   - Em cada pasta de série (todos opcionais; sem eles, aparece o português):
+       nome-en.txt       nome da série em inglês (uma linha)
+       descricao-en.txt  texto da série em inglês
+       legendas-en.txt   legendas em inglês, no mesmo formato do legendas.txt.
+                         A ordem das obras continua vindo do legendas.txt.
+   - Ao incluir uma obra nova, acrescente a linha também no legendas-en.txt.
+   - Menus, botões e mensagens: nos arquivos .php, no formato
+     t('texto em português', 'texto em inglês').

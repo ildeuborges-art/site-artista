@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/inc/funcoes.php';
 
-$titulo_pagina = 'Início';
+$titulo_pagina = t('Início', 'Home');
 $pagina_atual = 'inicio';
 
 // Imagem em destaque: imagens/destaque.jpg, se existir (fixa, sem troca automática);
@@ -11,21 +11,21 @@ $arquivo_destaque = imagem_opcional('destaque');
 if ($arquivo_destaque) {
     $obras_destaque[] = array(
         'url' => url_caminho($arquivo_destaque), 'titulo' => '', 'ano' => '',
-        'serie' => '', 'link' => 'obras.php',
+        'serie' => '', 'link' => link_idioma('obras.php'),
     );
 } else {
     // Só a primeira série (a pasta com o menor número em obras/).
     // Para usar todas as séries, troque array_slice(listar_series(), 0, 1) por listar_series().
     foreach (array_slice(listar_series(), 0, 1) as $s) {
-        $legendas = ler_legendas($s['pasta']);
+        $legendas = legendas_idioma($s['pasta']);
         foreach (listar_imagens($s['pasta']) as $arquivo) {
             $obra = dados_obra($s['pasta'], $arquivo, $legendas);
             $obras_destaque[] = array(
                 'url'    => $obra['url'],
                 'titulo' => $obra['titulo'],
                 'ano'    => $obra['ano'],
-                'serie'  => $s['nome'],
-                'link'   => 'obras.php?serie=' . rawurlencode($s['pasta']),
+                'serie'  => t('série ', 'from the series ') . $s['nome'],
+                'link'   => link_idioma('obras.php?serie=' . rawurlencode($s['pasta'])),
             );
         }
     }
@@ -47,7 +47,7 @@ $dados_estruturados = array(
             '@id'        => url_base() . '#site',
             'name'       => $config['nome'],
             'url'        => url_base(),
-            'inLanguage' => 'pt-BR',
+            'inLanguage' => t('pt-BR', 'en'),
             'author'     => array('@id' => url_base() . '#artista'),
         ),
         dados_artista(),
@@ -59,24 +59,24 @@ require __DIR__ . '/inc/topo.php';
 <h1 class="oculto"><?php echo e($config['nome']) ?></h1>
 
 <?php if ($destaque): ?>
-  <div class="destaque-area" aria-roledescription="carrossel" aria-label="Obras em destaque">
+  <div class="destaque-area" aria-roledescription="carrossel" aria-label="<?php echo t('Obras em destaque', 'Featured works') ?>">
     <a class="destaque" href="<?php echo e($destaque['link']) ?>">
-      <img src="<?php echo $destaque['url'] ?>" alt="<?php echo e($destaque['titulo'] ?: 'Obra em destaque') ?>">
+      <img src="<?php echo $destaque['url'] ?>" alt="<?php echo e($destaque['titulo'] ?: t('Obra em destaque', 'Featured work')) ?>">
     </a>
     <div class="destaque-legenda">
       <span aria-live="polite">
         <?php if ($destaque['titulo']): ?>
           <em class="destaque-titulo"><?php echo e($destaque['titulo']) ?></em><span class="destaque-ano"><?php echo $destaque['ano'] ? ', ' . e($destaque['ano']) : '' ?></span>
-          <span class="secundario destaque-serie">— série <?php echo e($destaque['serie']) ?></span>
+          <span class="secundario destaque-serie">— <?php echo e($destaque['serie']) ?></span>
         <?php else: ?>
-          <?php echo e($config['linguagens']) ?>
+          <?php echo e(cfg('linguagens')) ?>
         <?php endif; ?>
       </span>
       <span class="destaque-acoes">
         <?php if (count($obras_destaque) > 1): ?>
-          <button type="button" class="destaque-pausa" hidden>Pausar</button>
+          <button type="button" class="destaque-pausa" hidden><?php echo t('Pausar', 'Pause') ?></button>
         <?php endif; ?>
-        <a class="destaque-link" href="<?php echo e($destaque['link']) ?>">Ver obras</a>
+        <a class="destaque-link" href="<?php echo e($destaque['link']) ?>"><?php echo t('Ver obras', 'View works') ?></a>
       </span>
     </div>
   </div>
@@ -86,7 +86,7 @@ require __DIR__ . '/inc/topo.php';
     <script src="assets/destaque.js" defer></script>
   <?php endif; ?>
 <?php else: ?>
-  <p class="aviso">Adicione imagens dentro de uma pasta em <code>obras/</code> para que a obra em destaque apareça aqui.</p>
+  <p class="aviso"><?php echo t('Adicione imagens dentro de uma pasta em <code>obras/</code> para que a obra em destaque apareça aqui.', 'No works to show yet.') ?></p>
 <?php endif; ?>
 
 <?php require __DIR__ . '/inc/rodape.php'; ?>

@@ -14,6 +14,7 @@
   var btnAnterior = visor.querySelector('.visor-anterior');
   var btnProxima = visor.querySelector('.visor-proxima');
   var atual = 0;
+  var EN = document.documentElement.lang === 'en'; // página em inglês
 
   // Medidas da cena, em centímetros
   var PESSOA_ALTURA = 170;
@@ -77,7 +78,9 @@
     var svg = el('svg', {
       viewBox: '0 0 ' + larguraCena + ' ' + (alturaParede + ALTURA_PISO),
       role: 'img',
-      'aria-label': 'A obra, com ' + fmt(largura) + ' × ' + fmt(altura) + ' cm, numa parede ao lado de uma pessoa de 1,70 m'
+      'aria-label': EN
+        ? 'The work, ' + fmt(largura) + ' × ' + fmt(altura) + ' cm, on a wall next to a person 1.70 m tall'
+        : 'A obra, com ' + fmt(largura) + ' × ' + fmt(altura) + ' cm, numa parede ao lado de uma pessoa de 1,70 m'
     });
 
     var defs = el('defs', {}, svg);
@@ -104,7 +107,7 @@
   }
 
   function fmt(n) {
-    return String(n).replace('.', ',');
+    return EN ? String(n) : String(n).replace('.', ',');
   }
 
   function mostrar(i) {

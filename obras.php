@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/inc/funcoes.php';
 
-$titulo_pagina = 'Obras';
+$titulo_pagina = t('Obras', 'Works');
 $pagina_atual = 'obras';
 
 $series = listar_series();
@@ -20,8 +20,8 @@ if (isset($_GET['serie'])) {
 $serie = $series ? $series[$indice] : null;
 
 if ($serie) {
-    $titulo_pagina = $serie['nome'] . ' — Obras';
-    $legendas = ler_legendas($serie['pasta']);
+    $titulo_pagina = $serie['nome'] . ' — ' . t('Obras', 'Works');
+    $legendas = legendas_idioma($serie['pasta']);
     $obras = array();
     foreach (listar_imagens($serie['pasta']) as $arquivo) {
         $obras[] = dados_obra($serie['pasta'], $arquivo, $legendas);
@@ -32,7 +32,8 @@ if ($serie) {
     $caminho_canonico = 'obras.php?serie=' . rawurlencode($serie['pasta']);
     $descricao_pagina = $descricao !== ''
         ? $descricao
-        : 'Série ' . $serie['nome'] . ', de ' . $config['nome'] . ': ' . count($obras) . ' obras.';
+        : t('Série ' . $serie['nome'] . ', de ' . $config['nome'] . ': ' . count($obras) . ' obras.',
+            $serie['nome'] . ', a series by ' . $config['nome'] . ': ' . count($obras) . ' works.');
     $imagem_pagina = $obras ? $obras[0]['url'] : '';
 
     $itens = array();
@@ -42,7 +43,7 @@ if ($serie) {
             'name'    => $obra['titulo'],
             'image'   => url_absoluta($obra['url']),
             'creator' => array('@id' => url_base() . '#artista'),
-            'artform' => 'Pintura',
+            'artform' => t('Pintura', 'Painting'),
         );
         if (preg_match('/^\d{4}$/', $obra['ano'])) {
             $item['dateCreated'] = $obra['ano'];
@@ -51,8 +52,9 @@ if ($serie) {
             $item['artMedium'] = $obra['tecnica'];
         }
         if ($obra['largura_cm']) {
-            $item['width']  = array('@type' => 'Distance', 'name' => str_replace('.', ',', $obra['largura_cm']) . ' cm');
-            $item['height'] = array('@type' => 'Distance', 'name' => str_replace('.', ',', $obra['altura_cm']) . ' cm');
+            $decimal = t(',', '.');
+            $item['width']  = array('@type' => 'Distance', 'name' => str_replace('.', $decimal, $obra['largura_cm']) . ' cm');
+            $item['height'] = array('@type' => 'Distance', 'name' => str_replace('.', $decimal, $obra['altura_cm']) . ' cm');
         }
         $itens[] = array('@type' => 'ListItem', 'position' => $n + 1, 'item' => $item);
     }
@@ -61,8 +63,8 @@ if ($serie) {
         array(
             '@type'      => 'CollectionPage',
             'name'       => $serie['nome'],
-            'url'        => url_absoluta($caminho_canonico),
-            'inLanguage' => 'pt-BR',
+            'url'        => url_absoluta(link_idioma($caminho_canonico)),
+            'inLanguage' => t('pt-BR', 'en'),
             'description' => resumo($descricao_pagina, 300),
             'author'     => array('@id' => $artista['@id']),
             'mainEntity' => array('@type' => 'ItemList', 'numberOfItems' => count($itens), 'itemListElement' => $itens),
@@ -75,15 +77,15 @@ if ($serie) {
 
 require __DIR__ . '/inc/topo.php';
 ?>
-<h1 class="titulo">Obras</h1>
+<h1 class="titulo"><?php echo t('Obras', 'Works') ?></h1>
 
 <?php if (!$series): ?>
-  <p class="aviso">Nenhuma série encontrada. Crie uma pasta dentro de <code>obras/</code> com o nome da série e coloque as imagens nela.</p>
+  <p class="aviso"><?php echo t('Nenhuma série encontrada. Crie uma pasta dentro de <code>obras/</code> com o nome da série e coloque as imagens nela.', 'No series yet.') ?></p>
 <?php else: ?>
 
-  <nav aria-label="Séries" class="submenu">
+  <nav aria-label="<?php echo t('Séries', 'Series') ?>" class="submenu">
     <?php foreach ($series as $i => $s): ?>
-      <a href="obras.php?serie=<?php echo rawurlencode($s['pasta']) ?>"<?php echo $i === $indice ? ' aria-current="page"' : '' ?>><?php echo e($s['nome']) ?></a>
+      <a href="<?php echo e(link_idioma('obras.php?serie=' . rawurlencode($s['pasta']))) ?>"<?php echo $i === $indice ? ' aria-current="page"' : '' ?>><?php echo e($s['nome']) ?></a>
     <?php endforeach; ?>
   </nav>
 
@@ -99,7 +101,7 @@ require __DIR__ . '/inc/topo.php';
   <?php endif; ?>
 
   <?php if (!$obras): ?>
-    <p class="aviso">Esta série ainda não tem imagens.</p>
+    <p class="aviso"><?php echo t('Esta série ainda não tem imagens.', 'This series has no images yet.') ?></p>
   <?php else: ?>
     <div class="obras">
       <?php foreach ($obras as $n => $obra): ?>
@@ -122,21 +124,21 @@ require __DIR__ . '/inc/topo.php';
       <?php endforeach; ?>
     </div>
 
-    <dialog class="visor" aria-label="Visualização da obra">
+    <dialog class="visor" aria-label="<?php echo t('Visualização da obra', 'Artwork view') ?>">
       <div class="visor-barra">
-        <button type="button" class="visor-anterior" aria-label="Obra anterior">←</button>
+        <button type="button" class="visor-anterior" aria-label="<?php echo t('Obra anterior', 'Previous work') ?>">←</button>
         <span class="visor-contador"></span>
-        <button type="button" class="visor-proxima" aria-label="Próxima obra">→</button>
-        <button type="button" class="visor-fechar" aria-label="Fechar" autofocus>Fechar ✕</button>
+        <button type="button" class="visor-proxima" aria-label="<?php echo t('Próxima obra', 'Next work') ?>">→</button>
+        <button type="button" class="visor-fechar" aria-label="<?php echo t('Fechar', 'Close') ?>" autofocus><?php echo t('Fechar', 'Close') ?> ✕</button>
       </div>
       <figure class="visor-obra">
         <img class="visor-imagem" alt="">
         <figcaption class="visor-legenda"></figcaption>
       </figure>
-      <section class="visor-parede" aria-label="A obra em escala, numa parede">
-        <p class="rotulo">Na parede</p>
+      <section class="visor-parede" aria-label="<?php echo t('A obra em escala, numa parede', 'The work to scale, on a wall') ?>">
+        <p class="rotulo"><?php echo t('Na parede', 'On the wall') ?></p>
         <div class="visor-cena"></div>
-        <p class="visor-nota">Simulação em escala aproximada, ao lado de uma pessoa de 1,70 m.</p>
+        <p class="visor-nota"><?php echo t('Simulação em escala aproximada, ao lado de uma pessoa de 1,70 m.', 'Approximate scale simulation, next to a person 1.70 m (5′7″) tall.') ?></p>
       </section>
     </dialog>
     <script src="assets/visor.js" defer></script>

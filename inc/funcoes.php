@@ -9,6 +9,51 @@ if (!ini_get('date.timezone')) {
 
 $config = require __DIR__ . '/../config.php';
 
+// Idioma da página: português (padrão) ou inglês, quando o endereço tem ?lang=en
+$idioma = (isset($_GET['lang']) && $_GET['lang'] === 'en') ? 'en' : 'pt';
+
+/** true quando a página está em inglês. */
+function ingles()
+{
+    global $idioma;
+    return $idioma === 'en';
+}
+
+/** Escolhe o texto do idioma atual: t('Obras', 'Works'). */
+function t($pt, $en)
+{
+    return ingles() ? $en : $pt;
+}
+
+/** Valor do config.php no idioma atual: em inglês usa 'chave_en', se existir e não estiver vazia. */
+function cfg($chave, $dados = null)
+{
+    global $config;
+    if ($dados === null) {
+        $dados = $config;
+    }
+    if (ingles() && !empty($dados[$chave . '_en'])) {
+        return $dados[$chave . '_en'];
+    }
+    return isset($dados[$chave]) ? $dados[$chave] : '';
+}
+
+/**
+ * Acrescenta o idioma a um endereço interno: link_idioma('obras.php') → 'obras.php?lang=en'
+ * quando a página está em inglês. Com $lang, força um idioma ('pt' ou 'en').
+ */
+function link_idioma($caminho, $lang = null)
+{
+    global $idioma;
+    if ($lang === null) {
+        $lang = $idioma;
+    }
+    if ($lang !== 'en') {
+        return $caminho;
+    }
+    return $caminho . (strpos($caminho, '?') === false ? '?' : '&') . 'lang=en';
+}
+
 define('PASTA_RAIZ', realpath(__DIR__ . '/..'));
 define('PASTA_OBRAS', PASTA_RAIZ . '/obras');
 /** Formatos de imagem aceitos (função em vez de constante, para funcionar também no PHP 5). */
@@ -78,8 +123,8 @@ function dados_artista()
         '@id'      => url_base() . '#artista',
         'name'     => $config['nome'],
         'url'      => url_base(),
-        'jobTitle' => $config['profissao'],
-        'description' => $config['descricao'],
+        'jobTitle' => cfg('profissao'),
+        'description' => cfg('descricao'),
     );
     $retrato = imagem_opcional('retrato');
     if ($retrato) {
@@ -107,7 +152,10 @@ function nome_exibicao($texto)
     return $limpo === '' ? $texto : $limpo;
 }
 
-/** Lista as séries: cada subpasta de /obras, em ordem natural (01, 02, 10...). */
+/**
+ * Lista as séries: cada subpasta de /obras, em ordem natural (01, 02, 10...).
+ * Em inglês, o nome vem do arquivo nome-en.txt da pasta (se existir).
+ */
 function listar_series()
 {
     if (!is_dir(PASTA_OBRAS)) {
@@ -124,9 +172,14 @@ function listar_series()
 
     $series = array();
     foreach ($pastas as $pasta) {
+        $nome = nome_exibicao($pasta);
+        $arquivo_en = PASTA_OBRAS . '/' . $pasta . '/nome-en.txt';
+        if (ingles() && is_file($arquivo_en) && trim(file_get_contents($arquivo_en)) !== '') {
+            $nome = trim(file_get_contents($arquivo_en));
+        }
         $series[] = array(
             'pasta' => $pasta,
-            'nome'  => nome_exibicao($pasta),
+            'nome'  => $nome,
         );
     }
     return $series;
@@ -173,21 +226,31 @@ function listar_imagens($pasta_serie)
     return $ordenados;
 }
 
-/** Texto de apresentação da série (arquivo descricao.txt dentro da pasta, opcional). */
+/**
+ * Texto de apresentação da série (arquivo descricao.txt dentro da pasta, opcional).
+ * Em inglês, usa descricao-en.txt; sem ele, mostra o texto em português.
+ */
 function ler_descricao($pasta_serie)
 {
-    $arquivo = PASTA_OBRAS . '/' . $pasta_serie . '/descricao.txt';
-    return is_file($arquivo) ? trim(file_get_contents($arquivo)) : '';
+    $pasta = PASTA_OBRAS . '/' . $pasta_serie;
+    if (ingles() && is_file($pasta . '/descricao-en.txt')) {
+        $texto = trim(file_get_contents($pasta . '/descricao-en.txt'));
+        if ($texto !== '') {
+            return $texto;
+        }
+    }
+    return is_file($pasta . '/descricao.txt') ? trim(file_get_contents($pasta . '/descricao.txt')) : '';
 }
 
 /**
  * Legendas da série (arquivo legendas.txt dentro da pasta, opcional).
  * Uma linha por obra:  arquivo.jpg | Título | Ano | Técnica | Dimensões | Coleção
  * Linhas começando com # são ignoradas.
+ * Esta é sempre a versão em português, que define a ordem das obras.
  */
-function ler_legendas($pasta_serie)
+function ler_legendas($pasta_serie, $nome_arquivo = 'legendas.txt')
 {
-    $arquivo = PASTA_OBRAS . '/' . $pasta_serie . '/legendas.txt';
+    $arquivo = PASTA_OBRAS . '/' . $pasta_serie . '/' . $nome_arquivo;
     $legendas = array();
     if (!is_file($arquivo)) {
         return $legendas;
@@ -210,6 +273,28 @@ function ler_legendas($pasta_serie)
     return $legendas;
 }
 
+/**
+ * Legendas no idioma da página. Em inglês, cada campo preenchido no legendas-en.txt
+ * substitui o do legendas.txt; o que faltar continua em português.
+ */
+function legendas_idioma($pasta_serie)
+{
+    $legendas = ler_legendas($pasta_serie);
+    if (!ingles()) {
+        return $legendas;
+    }
+    foreach (ler_legendas($pasta_serie, 'legendas-en.txt') as $chave => $traducao) {
+        $base = isset($legendas[$chave]) ? $legendas[$chave] : array();
+        foreach ($traducao as $campo => $valor) {
+            if ($valor !== '' || !isset($base[$campo])) {
+                $base[$campo] = $valor;
+            }
+        }
+        $legendas[$chave] = $base;
+    }
+    return $legendas;
+}
+
 /** Junta arquivo + legenda. Sem legenda, o título vem do nome do arquivo. */
 function dados_obra($pasta_serie, $arquivo, $legendas)
 {
@@ -220,7 +305,7 @@ function dados_obra($pasta_serie, $arquivo, $legendas)
         ? $legenda['titulo']
         : nome_exibicao(pathinfo($arquivo, PATHINFO_FILENAME));
     if (preg_match('/^[\d\s._-]+$/', $titulo)) {
-        $titulo = 'Sem título'; // arquivo só com número (01.jpg) e sem legenda
+        $titulo = t('Sem título', 'Untitled'); // arquivo só com número (01.jpg) e sem legenda
     }
 
     $caminho = PASTA_OBRAS . '/' . $pasta_serie . '/' . $arquivo;
