@@ -1,9 +1,10 @@
 <?php
-// Espera $titulo_pagina e $pagina_atual ('inicio', 'sobre', 'obras', 'contato').
+// Espera $titulo_pagina e $pagina_atual ('inicio', 'sobre', 'curriculo', 'obras', 'contato').
 // Opcionais (SEO): $descricao_pagina, $caminho_canonico, $imagem_pagina, $dados_estruturados.
 // $caminho_canonico é o endereço da página sem o idioma (ex.: 'sobre.php'); o ?lang=en é acrescentado aqui.
 $menu = array(
     'sobre'   => array(t('Sobre', 'About'), 'sobre.php'),
+    'curriculo' => array(t('Currículo e Exposições', 'CV & Exhibitions'), 'curriculo.php'),
     'obras'   => array(t('Obras', 'Works'), 'obras.php'),
     'contato' => array(t('Contato', 'Contact'), 'contato.php'),
 );

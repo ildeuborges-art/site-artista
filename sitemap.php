@@ -20,6 +20,7 @@ function data_sitemap($arquivos)
 $paginas = array(
     array('caminho' => '',            'data' => data_sitemap(array(__DIR__ . '/index.php', __DIR__ . '/config.php')), 'imagens' => array()),
     array('caminho' => 'sobre.php',   'data' => data_sitemap(array(__DIR__ . '/sobre.php')),   'imagens' => array()),
+    array('caminho' => 'curriculo.php', 'data' => data_sitemap(array(__DIR__ . '/curriculo.php')), 'imagens' => array()),
     array('caminho' => 'contato.php', 'data' => data_sitemap(array(__DIR__ . '/contato.php')), 'imagens' => array()),
 );
 

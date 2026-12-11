@@ -38,8 +38,11 @@ SITE DO ARTISTA — COMO USAR
      Sem ela, o site usa a primeira obra da primeira série.
    - imagens/retrato.jpg  : foto do artista na página Sobre.
 
-5. CV
-   Coloque o arquivo cv.pdf na pasta principal, e o link aparece na página Sobre.
+5. CURRÍCULO E EXPOSIÇÕES
+   A lista de exposições e prêmios fica em curriculo.php (com o texto em inglês
+   ao lado). Para incluir uma exposição, copie uma linha da lista e ajuste.
+   Se houver um arquivo cv.pdf na pasta principal, o link para baixá-lo aparece
+   nas páginas Sobre e Currículo e Exposições.
 
 6. FORMULÁRIO DE CONTATO
    As mensagens chegam no email_contato do config.php. Esse e-mail deve ser
